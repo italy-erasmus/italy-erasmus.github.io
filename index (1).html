@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthy Sicily – Sicilian Food Chatbot</title>
+<meta name="description" content="A chatbot about the healthiest Sicilian foods: blood oranges, Bronte pistachios, almonds, extra virgin olive oil, oily fish and more.">
+<meta name="theme-color" content="#c2410c">
+<meta property="og:title" content="Healthy Sicily – Sicilian Food Chatbot">
+<meta property="og:description" content="Ask the chatbot which Sicilian foods are good for you and how to enjoy them.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍊</text></svg>">
+<style>
+:root{
+  --bg:#fdf8f1;--surface:#ffffff;--surface-2:#fbefe0;--text:#2b2118;--muted:#7a6a5a;
+  --accent:#c2410c;--accent-2:#15803d;--border:#eadcc9;--bot:#fff7ed;--user:#c2410c;--user-text:#fff;
+  --shadow:0 6px 24px rgba(80,40,10,.08);--radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#17120e;--surface:#221a14;--surface-2:#2c221a;--text:#f4ebe1;--muted:#b3a291;
+  --accent:#fb923c;--accent-2:#4ade80;--border:#3a2d22;--bot:#2a2019;--user:#ea580c;--user-text:#fff;
+  --shadow:0 6px 24px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
+  line-height:1.5;display:flex;justify-content:center;padding:16px}
+.app{width:100%;max-width:760px;height:calc(100dvh - 32px);display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,var(--surface-2),var(--surface))}
+.logo{font-size:30px;line-height:1}
+header h1{font-size:1.15rem;font-weight:700}
+header p{font-size:.85rem;color:var(--muted)}
+.status{margin-left:auto;font-size:.75rem;color:var(--accent-2);display:flex;align-items:center;gap:6px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-2)}
+#chat{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{max-width:85%;padding:11px 15px;border-radius:16px;animation:in .25s ease-out;overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg.user{align-self:flex-end;background:var(--user);color:var(--user-text);border-bottom-right-radius:4px}
+.msg h3{font-size:1rem;margin-bottom:4px}
+.msg ul{margin:6px 0 6px 18px}
+.msg hr{border:0;border-top:1px solid var(--border);margin:10px 0}
+.msg .tip{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+.msg .tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted);margin:4px 4px 0 0}
+.msg small{color:var(--muted)}
+.typing{display:flex;gap:4px;padding:14px 16px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chips{display:flex;gap:8px;padding:10px 18px;overflow-x:auto;border-top:1px solid var(--border);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-size:.85rem;padding:6px 12px;border-radius:99px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}
+.chip:hover{border-color:var(--accent);transform:translateY(-1px)}
+form{display:flex;gap:8px;padding:12px 18px 16px}
+input{flex:1;font:inherit;padding:12px 16px;border-radius:99px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+button[type=submit]{font:inherit;font-weight:600;padding:0 20px;border:0;border-radius:99px;background:var(--accent);color:#fff;cursor:pointer}
+button[type=submit]:disabled{opacity:.5;cursor:default}
+footer{text-align:center;font-size:.72rem;color:var(--muted);padding:0 18px 12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:520px){body{padding:0}.app{height:100dvh;border-radius:0;border:0}.msg{max-width:92%}.status{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="logo" aria-hidden="true">🍊</div>
+    <div><h1>Healthy Sicily</h1><p>The chatbot for Sicilian foods that are good for you</p></div>
+    <div class="status">Online</div>
+  </header>
+
+  <section id="chat" aria-live="polite" aria-label="Conversation"></section>
+
+  <nav class="chips" id="chips" aria-label="Suggested questions"></nav>
+
+  <form id="form" autocomplete="off">
+    <label for="q" class="sr">Type a message</label>
+    <input id="q" type="text" placeholder="e.g. why are blood oranges good for you?" maxlength="200" required>
+    <button type="submit" id="send">Send</button>
+  </form>
+  <footer>General information for educational purposes only — not a substitute for advice from a doctor or nutritionist.</footer>
+</main>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- Knowledge base ---------- */
+const FOODS = [
+  {n:"Sicilian blood oranges",e:"🍊",k:["blood orange","orange","tarocco","moro","sanguinello","citrus","arance"],s:["winter"],
+   d:"The Tarocco, Moro and Sanguinello varieties (PGI) grow mainly around Mount Etna, where the big day–night temperature swings give them their red color.",
+   b:["Rich in vitamin C","Contain anthocyanins, antioxidant pigments","High in fiber and very low in fat"],
+   t:"Try a Sicilian orange salad with fennel, black olives and a drizzle of olive oil — a classic winter dish."},
+  {n:"Bronte pistachios",e:"🌰",k:["pistachio","bronte"],s:["autumn","all year"],
+   d:"The green pistachio of Bronte (PDO) grows on the volcanic soil of Mount Etna and is harvested only every other year.",
+   b:["Healthy fats, mostly monounsaturated","Fiber, potassium and plant protein","Contain lutein, which supports eye health"],
+   t:"A small handful of unsalted pistachios makes a perfect snack. Great chopped over fish, too."},
+  {n:"Avola almonds",e:"🥜",k:["almond","avola","almond milk","mandorl"],s:["summer","all year"],
+   d:"The Pizzuta d'Avola is one of the finest almonds in the world, also used to make sugared almonds (confetti).",
+   b:["A source of vitamin E","Magnesium and calcium","Unsaturated fats and fiber that keep you full"],
+   t:"Homemade almond milk with no added sugar is a refreshing summer drink."},
+  {n:"Sicilian extra virgin olive oil",e:"🫒",k:["olive oil","olive","extra virgin","evo","nocellara","olio"],s:["autumn","all year"],
+   d:"Varieties such as Nocellara del Belice, Biancolilla and Tonda Iblea produce fruity, intense oils (with several PDOs: Val di Mazara, Monti Iblei…).",
+   b:["Rich in oleic acid, a monounsaturated fat","Antioxidant polyphenols","The foundation of the Mediterranean diet"],
+   t:"Use it raw to keep its aroma and polyphenols; new-season oil is available from October to December."},
+  {n:"Oily fish",e:"🐟",k:["fish","sardine","anchov","mackerel","tuna","oily fish","pasta con le sarde","sarde"],s:["spring","summer"],
+   d:"Sardines, anchovies, mackerel and tuna star in Sicilian cooking, from pasta con le sarde to sarde a beccafico.",
+   b:["Omega-3s (EPA and DHA) that support the heart and circulation","High-quality protein","Affordable and sustainable"],
+   t:"Oven-baked sarde a beccafico (stuffed sardines) are lighter than the fried version."},
+  {n:"Pachino tomatoes",e:"🍅",k:["tomato","pachino","cherry tomato","datterino","pomodor"],s:["spring","summer","winter"],
+   d:"Pachino tomatoes (PGI) grow in south-eastern Sicily thanks to strong sun, slightly brackish water and a mild climate.",
+   b:["Lycopene, an antioxidant (better absorbed when cooked with oil)","Vitamin C and potassium","Very low in calories"],
+   t:"Pasta with cherry tomatoes, basil and raw olive oil is simple and healthy."},
+  {n:"Prickly pear",e:"🌵",k:["prickly pear","cactus pear","cactus fruit","fico d'india","ficodindia","bastardoni"],s:["summer","autumn"],
+   d:"A symbol of the island; the late-ripening \"bastardoni\" from San Cono and Etna (PDO) are harvested in autumn.",
+   b:["High in fiber","Vitamin C and minerals such as magnesium","Contains betalains, antioxidant pigments"],
+   t:"Watch out for the seeds: it's best not to eat too many at once."},
+  {n:"Capers from Pantelleria and Salina",e:"🌿",k:["caper","pantelleria","salina","cucunci"],s:["summer"],
+   d:"Pantelleria capers (PGI) and those from the Aeolian Islands are preserved in sea salt.",
+   b:["Contain quercetin, an antioxidant flavonoid","Lots of flavor with very few calories"],
+   t:"Rinse them well in water before use to reduce the salt."},
+  {n:"Legumes: fava beans, chickpeas and lentils",e:"🫘",k:["legume","bean","fava","macco","chickpea","lentil","ustica","panelle","pulses"],s:["winter","spring"],
+   d:"Macco di fave (fava bean soup) is an ancient peasant dish; Ustica lentils are small and full of flavor.",
+   b:["Plant protein and plenty of fiber","Iron, folate and potassium","Keep you full for a long time"],
+   t:"Panelle are made from chickpea flour but they're fried — for your health, macco or a chickpea soup is a better choice."},
+  {n:"Ancient Sicilian grains",e:"🌾",k:["grain","wheat","tumminia","timilia","russello","perciasacchi","bread","castelvetrano","whole grain"],s:["all year"],
+   d:"Tumminia, Russello and Perciasacchi are local durum wheat varieties; Castelvetrano black bread is made with Tumminia.",
+   b:["Flours are often wholemeal or semi-wholemeal, rich in fiber","Intense, fragrant flavor"],
+   t:"They are not gluten-free: not suitable for people with celiac disease."},
+  {n:"Sicilian lemons",e:"🍋",k:["lemon","interdonato","femminello","siracusa","limon"],s:["winter","spring","all year"],
+   d:"Siracusa lemons (PGI, Femminello variety) and Interdonato lemons from Messina (PGI) are the island's finest.",
+   b:["Vitamin C","The juice can replace some of the salt in dressings"],
+   t:"Use the grated zest too (from untreated lemons) to flavor fish and vegetables."},
+  {n:"Caponata and vegetables",e:"🍆",k:["caponata","eggplant","aubergine","vegetable","fennel","broccoli","tenerumi","zucchini","courgette"],s:["summer","autumn"],
+   d:"Eggplant, wild fennel, tenerumi (the leaves of the long Sicilian squash) and broccoli are the base of countless dishes.",
+   b:["Fiber, vitamins and minerals","Low in fat when baked or sautéed"],
+   t:"For a lighter caponata, roast the eggplant in the oven instead of frying it."},
+  {n:"Carob",e:"🟤",k:["carob","ragusa","carrub"],s:["summer","autumn"],
+   d:"The Ragusa area is one of the world's main carob-producing regions.",
+   b:["Very high in fiber","Naturally sweet and caffeine-free","Used as an alternative to cocoa"],
+   t:"Carob flour can replace cocoa in desserts and spreads."},
+  {n:"Hyblaean honey",e:"🍯",k:["honey","hyblaean","ibleo","thyme","zagara","orange blossom","miele"],s:["spring","summer"],
+   d:"The Hyblaean Mountains are famous for thyme honey; in spring there's zagara honey, made from citrus blossoms.",
+   b:["Contains small amounts of antioxidants","Very aromatic: a little goes a long way"],
+   t:"It's still a sugar, so enjoy it in moderation."},
+  {n:"Oregano and herbs",e:"🌱",k:["oregano","herb","mint","rosemary","bay leaf","basil"],s:["summer","all year"],
+   d:"Sicilian oregano, harvested in summer, is among the most fragrant in the Mediterranean.",
+   b:["Antioxidant compounds","Help add flavor while using less salt"],
+   t:"Crumble it over tomatoes, fish or a classic Sicilian sfincione."}
+];
+
+const SEASONS = {winter:["winter"],spring:["spring"],summer:["summer"],autumn:["autumn","fall"]};
+const CHIPS = ["What can you do?","Blood oranges","Bronte pistachios","Oily fish","What to eat in winter?","Mediterranean diet","Surprise me"];
+
+/* ---------- Utilities ---------- */
+const $ = s => document.querySelector(s);
+const chat = $("#chat"), form = $("#form"), input = $("#q"), send = $("#send");
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’`]/g,"'");
+const reCache = new Map();
+/* matches a keyword at the start of a word (so "oil" won't match "boil", but "sardine" matches "sardines") */
+const re = (w, whole) => {
+  const key = w + (whole ? "|w" : "");
+  if (!reCache.has(key)) reCache.set(key, new RegExp("(^|[^a-z])" + norm(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + (whole ? "(?![a-z])" : "")));
+  return reCache.get(key);
+};
+const has = (t, words, whole) => words.some(w => re(w, whole).test(t));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+const card = f => `<h3>${f.e} ${esc(f.n)}</h3><p>${esc(f.d)}</p>
+  <ul>${f.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <div class="tip">💡 ${esc(f.t)}</div>
+  ${f.s.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}`;
+
+const list = arr => `<ul>${arr.map(f=>`<li>${f.e} ${esc(f.n)}</li>`).join("")}</ul>`;
+
+/* ---------- Reply engine ---------- */
+function findFoods(t){
+  return FOODS.map(f => ({f, score: f.k.filter(k => re(k).test(t)).length}))
+    .filter(x => x.score > 0).sort((a,b) => b.score - a.score).map(x => x.f);
+}
+
+function reply(raw){
+  const t = norm(raw.trim());
+  const foods = findFoods(t);
+
+  if (foods.length) return foods.slice(0,2).map(card).join("<hr>");
+  if (has(t,["hi","hello","hey","hiya","good morning","good afternoon","good evening","ciao"], true))
+    return "Hi there! 👋 Ask me about a Sicilian food (oranges, pistachios, sardines, capers…) and I'll tell you why it's good for you.";
+  if (has(t,["thank","thanks","thx","cheers"])) return pick(["You're welcome! 😊","My pleasure — enjoy your meal! 🍽️","Anytime! Feel free to ask more."]);
+  if (has(t,["what can you","help","how does this","how do you work","what do you know"]))
+    return `I can tell you about <b>${FOODS.length} healthy Sicilian foods</b>, what to eat in each season, and share some practical tips.<br><small>Try: "list", "summer", "pistachio", "surprise me".</small>`;
+  if (has(t,["list","all foods","which foods","what foods","everything","menu"])) return "Here are the foods I know about:" + list(FOODS);
+  const season = Object.keys(SEASONS).find(s => has(t, SEASONS[s], true));
+  if (season){
+    const r = FOODS.filter(f => f.s.includes(season));
+    return `In <b>${season}</b> in Sicily you'll find:` + list(r) + "<small>Type the name of one to learn more.</small>";
+  }
+  if (has(t,["mediterranean","healthy","health","diet","nutrition"]))
+    return "The <b>Mediterranean diet</b> (on UNESCO's Intangible Cultural Heritage list since 2010) is based on vegetables, fruit, legumes, whole grains, extra virgin olive oil and fish, with little red meat and few sugars. Traditional Sicilian cooking is a great example of it! 🫒🐟🍅";
+  if (has(t,["surprise","random","suggest","recommend","idea"])) return card(pick(FOODS));
+  if (has(t,["cannol","cassata","arancin","granita","brioche","dessert","sweet"]))
+    return "Delicious, but they're treats to enjoy now and then 😄 For everyday eating I'd suggest seasonal fruit, oily fish and legumes. Want an idea? Type <i>surprise me</i>.";
+
+  return "I didn't quite get that 🤔 Try typing the name of a food (e.g. <i>almonds</i>, <i>capers</i>, <i>prickly pear</i>) or <i>list</i>.";
+}
+
+/* ---------- Interface ---------- */
+function add(html, who){
+  const el = document.createElement("div");
+  el.className = "msg " + who;
+  if (who === "user") el.textContent = html; else el.innerHTML = html;
+  chat.appendChild(el);
+  chat.scrollTop = chat.scrollHeight;
+  return el;
+}
+
+let busy = false;
+function ask(text){
+  text = text.trim();
+  if (!text || busy) return;
+  busy = true; send.disabled = true;
+  add(text, "user");
+  const typing = add("<span></span><span></span><span></span>", "bot");
+  typing.classList.add("typing");
+  typing.setAttribute("aria-label","Typing");
+  setTimeout(() => {
+    typing.remove();
+    add(reply(text), "bot");
+    busy = false; send.disabled = false; input.focus();
+  }, 450 + Math.random()*350);
+}
+
+form.addEventListener("submit", e => { e.preventDefault(); ask(input.value); input.value = ""; });
+
+const chips = $("#chips");
+CHIPS.forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = c;
+  b.addEventListener("click", () => ask(c));
+  chips.appendChild(b);
+});
+
+add("Welcome to <b>Healthy Sicily</b>! 🍊 I'm an assistant who tells you about the healthiest Sicilian foods. Ask me about a food or tap a suggestion below.", "bot");
+input.focus();
+})();
+</script>
+</body>
+</html>
